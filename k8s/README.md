@@ -1,57 +1,157 @@
-## K-Pass(Kubernetes) 배포 설정
-- web-sample 프로젝트를 kubernetes 환경에 배포하기 위한 설정파일
-- 로컬PC에 minikube 또는 Docker Desktop / kind가 구성된 환경을 가정
+# egovframe-web-sample — 컨테이너/쿠버네티스 운영 안내
+
+## 사전 요구 사항
+
+| 도구 | 최소 버전 | 용도 |
+|------|-----------|------|
+| Docker | 24 이상 | 이미지 빌드 및 Compose 실행 |
+| kubectl | 1.27 이상 | 쿠버네티스 배포 |
+| (선택) minikube / Docker Desktop / kind | — | 로컬 클러스터 |
+
+| 항목 | 값 |
+|------|----|
+| 리소스명(Deployment/Service/이미지) | `egovframe-web-sample` |
+| 컨텍스트 경로 | `/egovframe-web-sample` |
+| 컨테이너 포트 | `8080` |
+| NodePort | `30080` |
 
 ---
-### 도커 이미지 빌드
-- 프로젝트 루트 디렉토리(Dockerfile 위치)에서 아래 명령어로 이미지를 생성
-  - ```docker build -t egovframe-web:5.0.0 .```
-- 빌드된 이미지 확인
-  - ```docker image ls | grep egovframe-web```
 
-### 실행 환경별 이미지 적재 및 접속 방법
+## 1. 이미지 빌드
 
-| 환경 | 이미지 적재 | 웹 접속 URL |
-|---|---|---|
-| **minikube** | `minikube image load egovframe-web:5.0.0` 필요 | `http://<minikube INTERNAL-IP>:30000/app/` |
-| **Docker Desktop / kind** | 별도 적재 불필요 (로컬 Docker 이미지 그대로 사용) | `http://localhost:30000/app/` |
+```bash
+# 프로젝트 루트에서 실행
+docker build -t egovframe-web-sample:5.1.0 .
+```
 
-### minikube 내 도커 이미지 로드 (minikube 사용 시)
-- 대상 이미지 --> egovframe-web:5.0.0
-  - 대상 이미지 확인 명령어 ``` docker image ls ```
-- minikube 내 이미지 로드
-  - ``` minikube image load egovframe-web:5.0.0 ```
+멀티 스테이지 빌드로 Maven WAR 빌드 → 실행 이미지(Tomcat 10.0 / JDK 17)를 순서대로 생성합니다.  
+빌드 캐시(`/root/.m2`)를 활용하려면 BuildKit을 활성화(`DOCKER_BUILDKIT=1`)하세요.
 
-### deployment.yaml
-- web-sample 이미지(egovframe-web:5.0.0)를 pod로 배포하기 위한 설정파일
-- 위에서 로드한 이미지를 이용
+---
 
-### service.yaml
-- web-sample pod에 연결하기위한 kubernetes(minikube)의 IP/PORT 설정
-- nodePort(30000)을 web-sample 서비스에 이용
+## 2. Docker Compose로 로컬 실행
 
-### minikube IP 확인
-- 로컬에 구성된 kubernetes의 IP 확인
-  - ```kubectl get nodes -o wide```
-  - INTERNAL-IP 확인(예, 192.168.49.2)
+```bash
+# 실행
+docker compose up -d --build
 
-### web-sample 배포 (pod 생성)
-- deployment.yaml 파일의 경로에서(./k8s) 다음 명령어 실행
-  - ```kubectl apply -f deployment.yaml```
-- 확인 : ```kubectl get pod```
+# 로그 확인
+docker compose logs -f
 
-### 서비스 구성
-- service.yaml 파일의 경로에서(./k8s) 다음 명령어 실행
-  - ```kubectl apply -f service.yaml```
-- 확인 : ```kubectl get svc```
-- 전체 확인 : ```kubectl get all```
+# 중지 및 컨테이너 삭제
+docker compose down
+```
 
-### 웹서비스 접속
-- (위의 minikube IP 확인시 192.168.49.2 인 경우) 
-  - http://192.168.49.2:30000/app/ 접속
+접속: http://localhost:8080/egovframe-web-sample/
 
-### 참고사항
-- Apple Silicon Mac에서는 minikube + docker driver 이용 시 NodePort로 연결이 안되는 현상 발생
-  - minikube에서 제공하는 명령어를 통해서 로컬 tunnel을 구성 
-    - ```minikube service egovframe-web```
-  - 기타 port-forwarding을 구성하는 방법 등
+| 환경 변수 | 기본값 | 설명 |
+|-----------|--------|------|
+| `APP_VERSION` | `5.1.0` | 빌드/실행할 이미지 태그 |
+| `JAVA_OPTS` | `-Xms256m -Xmx512m -XX:+ExitOnOutOfMemoryError` | JVM 옵션 |
+
+헬스 확인:
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/egovframe-web-sample/
+```
+
+---
+
+## 3. 쿠버네티스 배포
+
+### 3-1. 이미지 준비
+
+`k8s/deployment.yml`의 `image` 값을 실제 레지스트리 경로로 변경합니다.
+
+```yaml
+# 예시
+image: ghcr.io/<org>/egovframe-web-sample:5.1.0
+```
+
+로컬 클러스터는 환경에 따라 이미지를 적재합니다.
+
+| 환경 | 이미지 적재 |
+|------|-------------|
+| minikube | `minikube image load egovframe-web-sample:5.1.0` |
+| kind | `kind load docker-image egovframe-web-sample:5.1.0` |
+| Docker Desktop | 별도 적재 불필요 (로컬 Docker 이미지 그대로 사용) |
+
+> **참고**
+> - 샘플은 내장 HSQLDB(인메모리)를 사용하므로 Pod 재시작 시 데이터가 초기화되고, Pod 간 데이터가 공유되지 않습니다. 외부 DB 연동 전까지 `replicas: 1`을 유지하세요.
+> - 컨테이너는 root 가 아닌 계정(UID/GID 1000)으로 실행됩니다 (Dockerfile `USER`, deployment.yml `securityContext`).
+
+### 3-2. 매니페스트 적용
+
+```bash
+kubectl apply -f k8s/service.yml
+kubectl apply -f k8s/deployment.yml
+```
+
+### 3-3. 배포 상태 확인
+
+```bash
+# Pod 상태
+kubectl get pods -l app.kubernetes.io/name=egovframe-web-sample
+
+# Deployment 롤아웃 완료 대기
+kubectl rollout status deployment/egovframe-web-sample
+
+# 전체 확인
+kubectl get all -l app.kubernetes.io/name=egovframe-web-sample
+```
+
+---
+
+## 4. 접속
+
+### NodePort (service.yml 기준)
+
+service.yml은 `type: NodePort`, `nodePort: 30080`로 설정되어 있습니다.  
+클러스터 내부에서는 `egovframe-web-sample:8080`으로 접근할 수 있습니다.
+
+| 환경 | 접속 URL |
+|------|----------|
+| minikube | `http://<minikube INTERNAL-IP>:30080/egovframe-web-sample/` (`kubectl get nodes -o wide` 로 INTERNAL-IP 확인) |
+| Docker Desktop / kind | `http://localhost:30080/egovframe-web-sample/` |
+
+> Apple Silicon Mac 에서 minikube + docker driver 를 사용하면 NodePort 로 연결되지 않을 수 있습니다.
+> 이 경우 `minikube service egovframe-web-sample` 으로 로컬 터널을 구성하거나 아래 포트 포워딩을 사용합니다.
+
+### 포트 포워딩 (개발/테스트 용)
+
+```bash
+kubectl port-forward service/egovframe-web-sample 8080:8080
+```
+
+접속: http://localhost:8080/egovframe-web-sample/
+
+---
+
+## 5. 헬스체크 확인
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/egovframe-web-sample/
+```
+
+정상 응답 예시:
+HTTP 200 응답(목록 화면, 리다이렉트 시 302)
+
+k8s Probe 설정 요약:
+
+| Probe | 경로 | initialDelaySeconds | periodSeconds |
+|-------|------|---------------------|---------------|
+| readiness | /egovframe-web-sample/ | 30 | 10 |
+| liveness | /egovframe-web-sample/ | 90 | 20 |
+
+Pod가 `Running` 상태이고 `READY` 열이 `1/1`이면 정상입니다.
+
+---
+
+## 6. 삭제
+
+```bash
+kubectl delete -f k8s/deployment.yml
+kubectl delete -f k8s/service.yml
+```
+
+> 이전 버전 매니페스트(selector `app: egovframe-web-sample`)로 배포한 Deployment 는 selector 를 변경할 수 없으므로,
+> 먼저 `kubectl delete deployment,service egovframe-web-sample` 으로 삭제한 뒤 다시 적용합니다.

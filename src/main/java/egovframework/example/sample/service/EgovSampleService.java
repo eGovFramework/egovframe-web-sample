@@ -1,5 +1,5 @@
 /*
- * Copyright 2008-2009 the original author or authors.
+ * Copyright (c) 2009-2026 MOIS (MINISTRY OF THE INTERIOR AND SAFETY).
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,64 +18,60 @@ package egovframework.example.sample.service;
 import java.util.List;
 
 /**
- * @Class Name : EgovSampleService.java
- * @Description : EgovSampleService Class
+ * 게시판 Service
+ *
  * @Modification Information
- * @
- * @  수정일      수정자              수정내용
- * @ ---------   ---------   -------------------------------
- * @ 2009.03.16           최초생성
- *   2026.07.21  이백행          [2026년 컨트리뷰션] 불필요한 예외 제거
+ *  수정일      수정자  수정내용
+ *  ----------  ------  ----------------------------------------
+ *  2009.03.16          최초생성
+ *  2026.07.16  이백행  [2026년 컨트리뷰션] 불필요한 예외 제거
  *
- * @author 개발프레임웍크 실행환경 개발팀
- * @since 2009. 03.16
+ * @author 개발프레임워크 실행환경 개발팀
+ * @since 2009.03.16
  * @version 1.0
- * @see
- *
- *  Copyright (C) by MOPAS All right reserved.
  */
 public interface EgovSampleService {
 
 	/**
 	 * 글을 등록한다.
-	 * @param vo - 등록할 정보가 담긴 SampleVO
+	 * @param sampleVO 등록할 정보가 담긴 SampleVO
 	 * @return 등록 결과
 	 */
-	void insertSample(SampleVO vo);
+	int insertSample(SampleVO sampleVO);
 
 	/**
 	 * 글을 수정한다.
-	 * @param vo - 수정할 정보가 담긴 SampleVO
-	 * @return void형
+	 * @param sampleVO 수정할 정보가 담긴 SampleVO
+	 * @return 처리 건수
 	 */
-	void updateSample(SampleVO vo);
+	int updateSample(SampleVO sampleVO);
 
 	/**
 	 * 글을 삭제한다.
-	 * @param vo - 삭제할 정보가 담긴 SampleVO
-	 * @return void형
+	 * @param sampleVO 삭제할 정보가 담긴 SampleVO
+	 * @return 처리 건수
 	 */
-	void deleteSample(SampleVO vo);
+	int deleteSample(SampleVO sampleVO);
 
 	/**
 	 * 글을 조회한다.
-	 * @param vo - 조회할 정보가 담긴 SampleVO
+	 * @param sampleVO 조회할 정보가 담긴 SampleVO
 	 * @return 조회한 글
 	 */
-	SampleVO selectSample(SampleVO vo);
+	SampleVO selectSample(SampleVO sampleVO);
 
 	/**
 	 * 글 목록을 조회한다.
-	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @param sampleVO 조회할 정보가 담긴 VO
 	 * @return 글 목록
 	 */
-	List<?> selectSampleList(SampleVO vo);
+	List<SampleVO> selectSampleList(SampleVO sampleVO);
 
 	/**
 	 * 글 총 개수를 조회한다.
-	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @param sampleVO 조회할 정보가 담긴 VO
 	 * @return 글 총 개수
 	 */
-	int selectSampleListTotCnt(SampleVO vo);
+	int selectSampleListTotCnt(SampleVO sampleVO);
 
 }

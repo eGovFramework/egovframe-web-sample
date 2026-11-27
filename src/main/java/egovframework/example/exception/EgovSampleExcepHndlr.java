@@ -1,5 +1,5 @@
 /*
- * Copyright 2008-2009 the original author or authors.
+ * Copyright (c) 2009-2026 MOIS (MINISTRY OF THE INTERIOR AND SAFETY).
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,39 +13,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package egovframework.example.cmmn;
+package egovframework.example.exception;
 
 import org.egovframe.rte.fdl.cmmn.exception.handler.ExceptionHandler;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * @Class Name : EgovSampleExcepHndlr.java
- * @Description : EgovSampleExcepHndlr Class
+ * 서비스 예외 후처리 핸들러 (EgovBizException)
+ *
  * @Modification Information
- * @
- * @  수정일      수정자              수정내용
- * @ ---------   ---------   -------------------------------
- * @ 2009.03.16           최초생성
+ *  수정일      수정자    수정내용
+ *  ----------  --------  ----------------------------------------
+ *  2009.03.16            최초생성
+ *  2026.10.29  유지보수  패키지 이동(cmmn → exception), Lombok @Slf4j 적용
  *
- * @author 개발프레임웍크 실행환경 개발팀
- * @since 2009. 03.16
+ * @author 개발프레임워크 실행환경 개발팀
+ * @since 2009.03.16
  * @version 1.0
- * @see
- *
- *  Copyright (C) by MOPAS All right reserved.
  */
+@Slf4j
 public class EgovSampleExcepHndlr implements ExceptionHandler {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(EgovSampleExcepHndlr.class);
-
-	/**
-	* @param ex
-	* @param packageName
-	* @see 개발프레임웍크 실행환경 개발팀
-	*/
 	@Override
 	public void occur(Exception ex, String packageName) {
-		LOGGER.debug(" EgovServiceExceptionHandler run...............");
+		log.debug("##### EgovServiceExceptionHandler Run...");
 	}
 }

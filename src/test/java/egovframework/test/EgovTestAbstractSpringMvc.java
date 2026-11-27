@@ -22,19 +22,13 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Spring MVC 테스트
- * 
+ *
  * @author 이백행
- * @since 2024-09-21
+ * @since 2024.09.21
  */
 
+// 외부 DB 테스트 프로파일 : mysql, oracle, altibase, tibero, cubrid, maria, postgres, goldilocks
 @ActiveProfiles({ "mysql", "dummy" })
-//@ActiveProfiles({ "oracle", "dummy" })
-//@ActiveProfiles({ "altibase", "dummy" })
-//@ActiveProfiles({ "tibero", "dummy" })
-//@ActiveProfiles({ "cubrid", "dummy" })
-//@ActiveProfiles({ "maria", "dummy" })
-//@ActiveProfiles({ "postgres", "dummy" })
-//@ActiveProfiles({ "goldilocks", "dummy" })
 
 @ExtendWith(SpringExtension.class)
 @TestMethodOrder(MethodOrderer.MethodName.class)
@@ -54,24 +48,12 @@ import lombok.extern.slf4j.Slf4j;
 
 public class EgovTestAbstractSpringMvc {
 
-	/**
-	 * BeforeClass AfterClass
-	 */
 	private static final StopWatch STOP_WATCH = new StopWatch();
 
-	/**
-	 * Before After
-	 */
 	private final StopWatch stopWatch = new StopWatch();
 
-	/**
-	 * beanDefinitionNames
-	 */
 	private static String[] beanDefinitionNames;
 
-	/**
-	 * ApplicationContext
-	 */
 	@Autowired
 	private WebApplicationContext context;
 
@@ -80,9 +62,6 @@ public class EgovTestAbstractSpringMvc {
 	 */
 	protected MockMvc mockMvc;
 
-	/**
-	 * setUpBeforeClass
-	 */
 	@BeforeAll
 	static void setUpBeforeClass() {
 		STOP_WATCH.start();
@@ -90,9 +69,6 @@ public class EgovTestAbstractSpringMvc {
 		log.debug("setUpBeforeClass start");
 	}
 
-	/**
-	 * tearDownAfterClass
-	 */
 	@AfterAll
 	static void tearDownAfterClass() {
 		STOP_WATCH.stop();
@@ -105,9 +81,6 @@ public class EgovTestAbstractSpringMvc {
 		}
 	}
 
-	/**
-	 * setUp
-	 */
 	@BeforeEach
 	void setUp() {
 		stopWatch.start();
@@ -122,14 +95,14 @@ public class EgovTestAbstractSpringMvc {
 			if (log.isDebugEnabled()) {
 				log.debug("length={}", beanDefinitionNames.length);
 			}
+		}
 
+		// 테스트 메서드마다 인스턴스가 새로 만들어지므로 mockMvc 는 인스턴스마다 생성
+		if (mockMvc == null) {
 			mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 		}
 	}
 
-	/**
-	 * tearDown
-	 */
 	@AfterEach
 	void tearDown() {
 		stopWatch.stop();

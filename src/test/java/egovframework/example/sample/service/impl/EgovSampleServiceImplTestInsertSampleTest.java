@@ -20,10 +20,9 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * [게시판][EgovSampleServiceImpl.insertSample] ServiceImpl 단위 테스트
- * 
- * @author 이백행
- * @since 2024-09-21
  *
+ * @author 이백행
+ * @since 2024.09.21
  */
 
 @ContextConfiguration(classes = { EgovSampleServiceImplTestInsertSampleTest.class, EgovTestAbstractSpring.class })
@@ -41,9 +40,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 class EgovSampleServiceImplTestInsertSampleTest extends EgovTestAbstractSpring {
 
-	/**
-	 * 
-	 */
 	@Autowired
 	private EgovSampleService egovSampleService;
 

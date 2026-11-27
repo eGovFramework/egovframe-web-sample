@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tomcat 컨텍스트 설정 : 세션 쿠키(JSESSIONID)에 SameSite=Lax 지정 (타 사이트에서 보내는 POST 요청에 쿠키 미전송) -->
+<Context>
+	<CookieProcessor sameSiteCookies="lax" />
+</Context>

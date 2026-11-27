@@ -1,5 +1,5 @@
 /*
- * Copyright 2008-2009 the original author or authors.
+ * Copyright (c) 2009-2026 MOIS (MINISTRY OF THE INTERIOR AND SAFETY).
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,30 +26,23 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.InitBinder;
 
 /**
- * @Class Name : EgovBindingInitializer.java
- * @Description : EgovBindingInitializer Class
+ * 요청 파라미터 바인딩 설정 (날짜 형식 yyyy-MM-dd, 문자열 trim)
+ *
  * @Modification Information
- * @
- * @  수정일      수정자              수정내용
- * @ ---------   ---------   -------------------------------
- * @ 2009.03.16           최초생성
+ *  수정일      수정자  수정내용
+ *  ----------  ------  ----------------------------------------
+ *  2009.03.16          최초생성
  *
- * @author 개발프레임웍크 실행환경 개발팀
- * @since 2009. 03.16
+ * @author 개발프레임워크 실행환경 개발팀
+ * @since 2009.03.16
  * @version 1.0
- * @see
  *
- *  Copyright (C) by MOPAS All right reserved.
+ * Copyright (C) by MOPAS All right reserved.
  */
 @ControllerAdvice
 public class EgovBindingInitializer {
 
-	/**
-	* initBinder
-	* @param binder
-	* @param request
-	* @see 개발프레임웍크 실행환경 개발팀
-	*/
+	/** 날짜(yyyy-MM-dd) · 문자열(trim) 편집기를 등록한다. */
 	@InitBinder
 	public void initBinder(WebDataBinder binder) {
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());

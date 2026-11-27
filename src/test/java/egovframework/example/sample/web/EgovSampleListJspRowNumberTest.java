@@ -14,8 +14,9 @@ import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.junit.jupiter.api.Test;
 
-import egovframework.example.sample.service.SampleDefaultVO;
 import jakarta.el.ELProcessor;
+
+import egovframework.example.sample.service.SampleVO;
 
 /**
  * [게시판][egovSampleList.jsp] 목록 No 칼럼의 한 페이지 행수 테스트
@@ -77,7 +78,7 @@ class EgovSampleListJspRowNumberTest {
 		assertTrue(matcher.find(), "목록 화면에 No 칼럼 EL 식이 있어야 한다.");
 		final String expression = matcher.group(1);
 
-		final SampleDefaultVO sampleVO = new SampleDefaultVO();
+		final SampleVO sampleVO = new SampleVO();
 		sampleVO.setPageIndex(PAGE_INDEX);
 		sampleVO.setPageUnit(RECORD_COUNT_PER_PAGE);
 		sampleVO.setPageSize(PAGE_SIZE);
@@ -95,7 +96,8 @@ class EgovSampleListJspRowNumberTest {
 		processor.defineBean("status", new LoopStatus(1));
 
 		// when
-		final Number rowNumber = processor.eval(expression);
+		// EL 4.0(Jakarta EE 9)의 ELProcessor.eval 은 Object 를 반환한다.
+		final Number rowNumber = (Number) processor.eval(expression);
 
 		// then
 		assertEquals(TOTAL_RECORD_COUNT - RECORD_COUNT_PER_PAGE, rowNumber.intValue(),

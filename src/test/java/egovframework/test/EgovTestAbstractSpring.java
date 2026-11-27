@@ -21,19 +21,13 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Spring 테스트
- * 
+ *
  * @author 이백행
- * @since 2024-09-21
+ * @since 2024.09.21
  */
 
+// 외부 DB 테스트 프로파일 : mysql, oracle, altibase, tibero, cubrid, maria, postgres, goldilocks
 @ActiveProfiles({ "mysql", "dummy" })
-//@ActiveProfiles({ "oracle", "dummy" })
-//@ActiveProfiles({ "altibase", "dummy" })
-//@ActiveProfiles({ "tibero", "dummy" })
-//@ActiveProfiles({ "cubrid", "dummy" })
-//@ActiveProfiles({ "maria", "dummy" })
-//@ActiveProfiles({ "postgres", "dummy" })
-//@ActiveProfiles({ "goldilocks", "dummy" })
 
 @ExtendWith(SpringExtension.class)
 @TestMethodOrder(MethodOrderer.MethodName.class)
@@ -47,19 +41,13 @@ import lombok.extern.slf4j.Slf4j;
 		// main
 		"classpath*:egovframework/spring/context-aspect.xml",
 
-//		"classpath*:egovframework/spring/context-common.xml",
-
 		"classpath*:egovframework/spring/context-datasource.xml",
-
-//		"classpath*:egovframework/spring/context-idgen.xml",
 
 		"classpath*:egovframework/spring/context-mapper.xml",
 
 		"classpath*:egovframework/spring/context-properties.xml",
 
 		"classpath*:egovframework/spring/context-transaction.xml",
-
-//		"classpath*:egovframework/spring/context-validator.xml",
 
 		// test
 		"classpath*:egovframework/spring/test-context-common.xml",
@@ -71,30 +59,15 @@ import lombok.extern.slf4j.Slf4j;
 
 public class EgovTestAbstractSpring {
 
-	/**
-	 * BeforeClass AfterClass
-	 */
 	private static final StopWatch STOP_WATCH = new StopWatch();
 
-	/**
-	 * Before After
-	 */
 	private final StopWatch stopWatch = new StopWatch();
 
-	/**
-	 * beanDefinitionNames
-	 */
 	private static String[] beanDefinitionNames;
 
-	/**
-	 * ApplicationContext
-	 */
 	@Autowired
 	private ApplicationContext context;
 
-	/**
-	 * setUpBeforeClass
-	 */
 	@BeforeAll
 	static void setUpBeforeClass() {
 		STOP_WATCH.start();
@@ -102,9 +75,6 @@ public class EgovTestAbstractSpring {
 		log.debug("setUpBeforeClass start");
 	}
 
-	/**
-	 * tearDownAfterClass
-	 */
 	@AfterAll
 	static void tearDownAfterClass() {
 		STOP_WATCH.stop();
@@ -117,9 +87,6 @@ public class EgovTestAbstractSpring {
 		}
 	}
 
-	/**
-	 * setUp
-	 */
 	@BeforeEach
 	void setUp() {
 		stopWatch.start();
@@ -137,9 +104,6 @@ public class EgovTestAbstractSpring {
 		}
 	}
 
-	/**
-	 * tearDown
-	 */
 	@AfterEach
 	void tearDown() {
 		stopWatch.stop();

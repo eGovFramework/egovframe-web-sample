@@ -22,8 +22,7 @@ import lombok.extern.slf4j.Slf4j;
  * [게시판][EgovSampleServiceImpl.selectSampleList] ServiceImpl 단위 테스트
  *
  * @author 이백행
- * @since 2024-09-21
- *
+ * @since 2024.09.21
  */
 
 @ContextConfiguration(classes = { EgovSampleServiceImplTestSelectSampleListTest.class, EgovTestAbstractSpring.class })
@@ -40,9 +39,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 class EgovSampleServiceImplTestSelectSampleListTest extends EgovTestAbstractSpring {
 
-	/**
-	 *
-	 */
 	@Autowired
 	EgovSampleService egovSampleService;
 
@@ -76,14 +72,6 @@ class EgovSampleServiceImplTestSelectSampleListTest extends EgovTestAbstractSpri
 			log.debug("resultList.size={}", resultList.size());
 			log.debug("totCnt={}", totCnt);
 		}
-
-//		assertNotNull(resultList, "목록 결과가 null이 아니어야 한다.");
-//		assertTrue(resultList.size() >= 2, "등록한 건수 이상이어야 한다.");
-//		assertTrue(totCnt >= 2, "전체 건수가 등록한 건수 이상이어야 한다.");
-
-//		assertThat(resultList).as("목록 결과가 null이 아니어야 한다.").isNotNull();
-//		assertThat(resultList.size()).as("등록한 건수 이상이어야 한다.").isGreaterThanOrEqualTo(2);
-//		assertThat(totCnt).as("전체 건수가 등록한 건수 이상이어야 한다.").isGreaterThanOrEqualTo(2);
 
 		assertThat(resultList).as("목록 결과가 null이 아니고 등록한 건수 이상이어야 한다.").isNotNull().hasSizeGreaterThanOrEqualTo(2);
 		assertThat(totCnt).as("전체 건수가 등록한 건수 이상이어야 한다.").isGreaterThanOrEqualTo(2);

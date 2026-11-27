@@ -2,23 +2,22 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
-<%
-  /**
-  * @Class Name : egovSampleRegister.jsp
-  * @Description : Sample Register 화면
-  * @Modification Information
-  *
-  *   수정일         수정자                   수정내용
-  *  -------    --------    ---------------------------
-  *  2009.02.01				최초 생성
-  *  2025.07.01	유지보수	KRDS 디자인 적용
-  *
-  * author 실행환경 개발팀
-  * since 2009.02.01
-  *
-  * Copyright (C) 2009 by MOPAS  All right reserved.
-  */
-%>
+<%--
+  게시판 등록 · 수정 화면
+
+  @Modification Information
+   수정일      수정자    수정내용
+   ----------  --------  ----------------------------------------
+   2009.02.01            최초 생성
+   2026.10.29  유지보수  KRDS 디자인 적용
+   2026.10.29  유지보수  [목록] POST 전송, 사용여부 오류 메시지
+   2026.10.29  유지보수  boot-sample 현행화 (페이징 단위 유지, 서버 검증 오류 목록, 확인 메시지 다국어 처리)
+
+  @author 실행환경 개발팀
+  @since 2009.02.01
+
+  Copyright (C) 2009 by MOPAS All right reserved.
+--%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -29,76 +28,68 @@
                   <c:if test="${registerFlag == 'modify'}"><spring:message code="button.modify" /></c:if>
     </title>
     
-    <!-- KRDS CSS -->
+    <%-- KRDS 스타일 --%>
     <link rel="stylesheet" type="text/css" href="<c:url value='/css/component/output.css'/>" />
     <link rel="stylesheet" type="text/css" href="<c:url value='/css/egovframe.css'/>" />
     <script type="text/javascript" src="<c:url value='/js/jquery.min.js'/>"></script>
     <script type="text/javascript" src="<c:url value='/js/component/ui-script.js'/>" defer></script>
     <script type="text/javascript" src="<c:url value='/js/egovframework/common.js'/>" defer></script>
     
-    <!--For Custom Validation-->
+    <%-- 입력값 검증 스크립트 --%>
     <script type="text/javascript" src="<c:url value='/js/egovframework/EgovValidation.js'/>" defer></script>
     
     <script type="text/javascript" defer>
-    $(document).ready(function() {
-        // 초기 글자 수 설정
-        $('#textCount').text($('#description').val().length);
-        
-        // 입력할 때마다 글자 수 갱신
-        $('#description').on('input', function() {
-            $('#textCount').text($(this).val().length);
+        $(document).ready(function () {
+            // 초기 글자 수 설정
+            updateTextCount();
+            // 입력할 때마다 글자 수 갱신
+            $('#description').on('input', updateTextCount);
         });
-    });
-    
-    function sampleList() {
-    	document.detailForm.action = "<c:url value='/egovSampleList.do'/>";
-       	document.detailForm.method = 'get';
-       	document.detailForm.submit();
-    }
 
-    function sampleAdd() {
-        if (confirm('등록하시겠습니까?')) {
-            let frm = document.detailForm;
-            if (!validateSampleVO(frm)) {
+        function updateTextCount() {
+            $('#textCount').text($('#description').val().length);
+        }
+
+        function sampleList() {
+            $('#detailForm').attr('method', 'post').attr('action', "<c:url value='/egovSampleList.do'/>").submit();
+        }
+
+        // 입력값 검증을 먼저 하고, 통과한 경우에만 등록 · 수정 여부를 묻는다.
+        function sampleAdd() {
+            if (!validateSampleVO(document.detailForm)) {
                 return;
-            } else {
-            	frm.action = "<c:url value='/addSample.do'/>";
-                frm.submit();
+            }
+            if (confirm("<spring:message code='add.confirm' javaScriptEscape='true'/>")) {
+                $('#detailForm').attr('method', 'post').attr('action', "<c:url value='/addSample.do'/>").submit();
             }
         }
-    }
 
-    function sampleUpdate() {
-        if (confirm('수정하시겠습니까?')) {
-            let frm = document.detailForm;
-            if (!validateSampleVO(frm)) {
+        function sampleUpdate() {
+            if (!validateSampleVO(document.detailForm)) {
                 return;
-            } else {
-            	frm.action = "<c:url value='/updateSample.do'/>";
-                frm.submit();
+            }
+            if (confirm("<spring:message code='modify.confirm' javaScriptEscape='true'/>")) {
+                $('#detailForm').attr('method', 'post').attr('action', "<c:url value='/updateSample.do'/>").submit();
             }
         }
-    }
 
-    function sampleDelete() {
-        if (confirm('삭제하시겠습니까?')) {
-        	document.detailForm.action = "<c:url value='/deleteSample.do'/>";
-           	document.detailForm.submit();
+        function sampleDelete() {
+            if (confirm("<spring:message code='delete.confirm' javaScriptEscape='true'/>")) {
+                $('#detailForm').attr('method', 'post').attr('action', "<c:url value='/deleteSample.do'/>").submit();
+            }
         }
-    }
 
-    function sampleReset() {
-        $('form').each(function() {
-            this.reset();
-        });
-    }
+        function sampleReset() {
+            document.detailForm.reset();
+            updateTextCount();
+        }
     </script>
 </head>
 
 <body>
 <div id="container" class="inner">
 
-	<!-- Page Title -->
+	<%-- 타이틀 --%>
 	<h2 class="heading-large">
 		<c:if test="${registerFlag == 'create'}"><spring:message code="button.create" /></c:if>
 		<c:if test="${registerFlag == 'modify'}"><spring:message code="button.modify" /></c:if>
@@ -108,6 +99,15 @@
 	<input type="hidden" id="searchCondition" name="searchCondition" value="${sampleVO.searchCondition}" />
 	<input type="hidden" id="searchKeyword" name="searchKeyword" value="${sampleVO.searchKeyword}" />
 	<input type="hidden" id="pageIndex" name="pageIndex" value="${sampleVO.pageIndex}" />
+	<form:hidden path="pageUnit" />
+	<form:hidden path="pageSize" />
+
+	<%-- 서버 검증 오류 --%>
+	<spring:hasBindErrors name="sampleVO">
+	<ul class="form-error-list" role="alert">
+		<form:errors path="*" element="li" delimiter="</li><li>" />
+	</ul>
+	</spring:hasBindErrors>
 
 	<spring:message code="confirm.required.name" var="placeholderName"/>
 	<spring:message code="confirm.required.description" var="placeholderDescription"/>
@@ -132,7 +132,6 @@
                     </div>
                     <div class="form-conts">
                         <form:input path="name" maxlength="50" cssClass="krds-input" placeholder="${placeholderName}" />
-                        <form:errors path="name" cssClass="error-message" />
                     </div>
                 </div>
 
@@ -160,7 +159,6 @@
                                 <span class="text-num">/200</span>
                             </p>
                         </div>
-                        <form:errors path="description" cssClass="error-message" />
                     </div>
                 </div>
 
@@ -171,19 +169,18 @@
                     <div class="form-conts">
                         <c:choose>
                             <c:when test="${not empty sampleVO.id}">
-                                <form:input path="regUser" maxLength="10" readonly="true" cssClass="krds-input" placeholder="${confirm.required.user}"/>
+                                <form:input path="regUser" maxLength="10" readonly="true" cssClass="krds-input" placeholder="${placeholderUser}"/>
                             </c:when>
                             <c:otherwise>
                                 <form:input path="regUser" maxLength="10" cssClass="krds-input" placeholder="${placeholderUser}"/>
                             </c:otherwise>
                         </c:choose>
-                        <form:errors path="regUser" cssClass="error-message" />
                     </div>
                 </div>
 
             </div>
 
-			<!-- Action Buttons -->
+			<%-- 버튼 --%>
 			<div class="page-btn-wrap">
                 <div class="btn-wrap">
 	                <button type="button" class="krds-btn medium secondary" onclick="sampleList()"><spring:message code="button.list" /></button>

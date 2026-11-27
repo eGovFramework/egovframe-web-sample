@@ -2,11 +2,12 @@ package egovframework.example.sample.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.lang.reflect.Field;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.egovframe.rte.fdl.property.impl.EgovPropertyServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -20,10 +21,10 @@ import egovframework.example.sample.service.SampleVO;
  * [게시판][EgovSampleController.addSample] 등록 후 목록 상태 왕복 테스트
  *
  * <p>
- * updateSample.do, deleteSample.do 는 redirectAttributes 로 searchCondition,
- * searchKeyword, pageIndex 를 목록 화면에 돌려준다. addSample.do 도 egovSampleRegister.jsp
- * 가 같은 세 값을 히든 필드로 실어 보내므로 형제 핸들러와 동일하게 돌려줘야 검색조건과 페이지가
- * 유지된다.
+ * addSample.do, updateSample.do, deleteSample.do 는 모두 쿼리스트링 없이 "/" 로 리다이렉트하고
+ * 목록 조회조건은 Flash Attribute(sampleVO) 로 돌려준다. 수정·삭제는 searchCondition,
+ * searchKeyword, pageIndex 까지 유지하고, 등록은 새 글이 보이도록 페이징 단위(pageUnit, pageSize)만
+ * 유지한다.
  * </p>
  */
 class EgovSampleControllerAddSampleRedirectTest {
@@ -32,18 +33,21 @@ class EgovSampleControllerAddSampleRedirectTest {
 	private static final EgovSampleService STUB_SERVICE = new EgovSampleService() {
 
 		@Override
-		public void insertSample(final SampleVO vo) {
+		public int insertSample(final SampleVO vo) {
 			// 등록 성공으로 간주한다.
+			return 1;
 		}
 
 		@Override
-		public void updateSample(final SampleVO vo) {
+		public int updateSample(final SampleVO vo) {
 			// 수정 성공으로 간주한다.
+			return 1;
 		}
 
 		@Override
-		public void deleteSample(final SampleVO vo) {
+		public int deleteSample(final SampleVO vo) {
 			// 삭제 성공으로 간주한다.
+			return 1;
 		}
 
 		@Override
@@ -52,7 +56,7 @@ class EgovSampleControllerAddSampleRedirectTest {
 		}
 
 		@Override
-		public List<?> selectSampleList(final SampleVO vo) {
+		public List<SampleVO> selectSampleList(final SampleVO vo) {
 			return Collections.emptyList();
 		}
 
@@ -63,21 +67,13 @@ class EgovSampleControllerAddSampleRedirectTest {
 
 	};
 
-	private static EgovSampleController controller()  {
-		final EgovSampleController controller = new EgovSampleController();
-		Field field;
-		try {
-			field = EgovSampleController.class.getDeclaredField("sampleService");
-		} catch (NoSuchFieldException | SecurityException e) {
-			throw new BaseRuntimeException(e);
-		}
-		field.setAccessible(true);
-		try {
-			field.set(controller, STUB_SERVICE);
-		} catch (IllegalArgumentException | IllegalAccessException e) {
-			throw new BaseRuntimeException(e);
-		}
-		return controller;
+	private static EgovSampleController controller() {
+		final Map<String, String> properties = new HashMap<>();
+		properties.put("pageUnit", "10");
+		properties.put("pageSize", "10");
+		final EgovPropertyServiceImpl propertiesService = new EgovPropertyServiceImpl();
+		propertiesService.setProperties(properties);
+		return new EgovSampleController(STUB_SERVICE, propertiesService);
 	}
 
 	private static SampleVO sampleVO() {
@@ -90,6 +86,8 @@ class EgovSampleControllerAddSampleRedirectTest {
 		sampleVO.setSearchCondition("0");
 		sampleVO.setSearchKeyword("0011");
 		sampleVO.setPageIndex(3);
+		sampleVO.setPageUnit(20);
+		sampleVO.setPageSize(5);
 		return sampleVO;
 	}
 
@@ -115,8 +113,18 @@ class EgovSampleControllerAddSampleRedirectTest {
 		// then
 		assertEquals(updateView, addView, "등록도 수정과 같은 목록 화면으로 돌아가야 한다.");
 
-		assertEquals(updateAttributes, addAttributes,
-				"등록도 수정과 같은 목록 상태를 돌려줘야 한다. update=" + updateAttributes + ", add=" + addAttributes);
+		assertEquals("redirect:/", addView, "등록 후 쿼리스트링 없이 \"/\" 로 돌아가야 한다.");
+
+		final SampleVO updateFlash = (SampleVO) updateAttributes.getFlashAttributes().get("sampleVO");
+		assertEquals("0", updateFlash.getSearchCondition(), "수정 후 검색조건을 유지해야 한다.");
+		assertEquals("0011", updateFlash.getSearchKeyword(), "수정 후 검색어를 유지해야 한다.");
+		assertEquals(3, updateFlash.getPageIndex(), "수정 후 현재 페이지를 유지해야 한다.");
+
+		final SampleVO addFlash = (SampleVO) addAttributes.getFlashAttributes().get("sampleVO");
+		assertEquals(20, addFlash.getPageUnit().intValue(), "등록 후 페이징 단위를 유지해야 한다.");
+		assertEquals(5, addFlash.getPageSize().intValue(), "등록 후 페이지 번호 개수를 유지해야 한다.");
+		assertEquals(1, addFlash.getPageIndex(), "등록 후 새 글이 보이도록 첫 페이지로 돌아가야 한다.");
+		assertEquals("", addFlash.getSearchKeyword(), "등록 후 검색어는 초기화해야 한다.");
 	}
 
 }

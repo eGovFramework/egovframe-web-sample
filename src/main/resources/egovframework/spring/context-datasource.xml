@@ -4,35 +4,21 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
 		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd">
 	
-	<!-- 테스트 실행용 --> 
+	<!-- 내장 HSQLDB (기동 시 DATABASE/hsql 의 DDL · 데이터 실행, pom.xml 에서 classpath:/db/hsql 로 패키징) -->
 	<jdbc:embedded-database id="dataSource" type="HSQL">
-		<jdbc:script location="classpath:/db/sampledb.sql" encoding="UTF-8"/>
+		<jdbc:script location="classpath:/db/hsql/all_sample_ddl_hsql.sql" encoding="UTF-8" separator=";"/>
+		<jdbc:script location="classpath:/db/hsql/all_sample_data_hsql.sql" encoding="UTF-8" separator=";"/>
 	</jdbc:embedded-database>
 
-    <!-- hsql (테스트용 메모리 DB)
-    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
-        <property name="driverClassName" value="net.sf.log4jdbc.DriverSpy"/>
-        <property name="url" value="jdbc:log4jdbc:hsqldb:hsql://localhost/sampledb"/>
-        <property name="username" value="sa"/>
-    </bean>
-    -->  
-    
-    <!-- Mysql (POM에서 commons-dbcp, mysql-connector-java 관련 라이브러리 설정 ) 
-    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
-        <property name="driverClassName" value="com.mysql.jdbc.Driver"/>
-        <property name="url" value="jdbc:mysql://127.0.0.1:3306/example" />
-        <property name="username" value="user"/>
-        <property name="password" value="password"/>
-    </bean>
-    -->
-    
-    <!-- oracle (POM에서 commons-dbcp, ojdbc(라이센스 사항으로 별도로 배포되지 않음) 관련 라이브러리 설정)
-    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
-        <property name="driverClassName" value="oracle.jdbc.driver.OracleDriver"/>
-        <property name="url" value="jdbc:oracle:thin:@127.0.0.1:1521:example" />
-        <property name="username" value="user"/>
-        <property name="password" value="password"/>
-    </bean>
-    -->
-    
+	<!-- 외부 DB 사용 시 embedded-database 대신 아래 형식으로 설정 (DDL · 데이터 : DATABASE/<dbms>, JDBC 드라이버는 pom.xml 에 추가)
+	     예) mysql : com.mysql.cj.jdbc.Driver / jdbc:mysql://127.0.0.1:3306/example
+	         oracle : oracle.jdbc.OracleDriver / jdbc:oracle:thin:@127.0.0.1:1521:example
+	<bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
+		<property name="url" value="jdbc:mysql://127.0.0.1:3306/example"/>
+		<property name="username" value="user"/>
+		<property name="password" value="password"/>
+	</bean>
+	-->
+
 </beans>

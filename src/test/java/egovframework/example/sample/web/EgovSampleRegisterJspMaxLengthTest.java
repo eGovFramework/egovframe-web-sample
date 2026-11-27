@@ -33,10 +33,10 @@ class EgovSampleRegisterJspMaxLengthTest {
 			.of("src/main/webapp/WEB-INF/jsp/egovframework/example/sample/egovSampleRegister.jsp");
 
 	/** SAMPLE 테이블 DDL */
-	private static final Path SAMPLE_DDL = Path.of("src/main/resources/db/sampledb.sql");
+	private static final Path SAMPLE_DDL = Path.of("DATABASE/hsql/all_sample_ddl_hsql.sql");
 
 	/** DDL 의 문자 컬럼 — 이름과 길이 */
-	private static final Pattern DDL_COLUMN = Pattern.compile("([A-Z_]+) VARCHAR\\((\\d+)\\)");
+	private static final Pattern DDL_COLUMN = Pattern.compile("([A-Z_]+)\\s+VARCHAR\\((\\d+)\\)");
 
 	/** 폼 필드 — path 와 maxlength (대소문자 구분 없음) */
 	private static final Pattern FORM_FIELD = Pattern

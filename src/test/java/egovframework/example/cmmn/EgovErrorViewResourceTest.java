@@ -33,10 +33,7 @@ class EgovErrorViewResourceTest {
 
 	/** 에러 화면 */
 	private static final List<Path> ERROR_VIEWS = List.of(
-			Path.of("src/main/webapp/WEB-INF/jsp/egovframework/example/cmmn/dataAccessFailure.jsp"),
-			Path.of("src/main/webapp/WEB-INF/jsp/egovframework/example/cmmn/egovBizException.jsp"),
 			Path.of("src/main/webapp/WEB-INF/jsp/egovframework/example/cmmn/egovError.jsp"),
-			Path.of("src/main/webapp/WEB-INF/jsp/egovframework/example/cmmn/transactionFailure.jsp"),
 			Path.of("src/main/webapp/common/error.jsp"));
 
 	/** spring:message 의 code 속성 */

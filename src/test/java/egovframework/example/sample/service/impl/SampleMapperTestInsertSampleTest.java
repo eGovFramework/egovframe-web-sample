@@ -24,10 +24,9 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * [게시판][SampleMapper.insertSample] DAO 단위 테스트
- * 
- * @author 이백행
- * @since 2024-09-21
  *
+ * @author 이백행
+ * @since 2024.09.21
  */
 
 @ContextConfiguration(classes = { SampleMapperTestInsertSampleTest.class, EgovTestAbstractSpring.class })
@@ -50,9 +49,6 @@ class SampleMapperTestInsertSampleTest extends EgovTestAbstractSpring {
 	@Autowired
 	private SampleMapper sampleMapper;
 
-	/**
-	 * 
-	 */
 	@Autowired
 	private EgovIdGnrService egovIdGnrService;
 

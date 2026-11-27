@@ -21,10 +21,9 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * [게시판] 셀레늄 단위 테스트
- * 
- * @author 이백행
- * @since 2024-09-03
  *
+ * @author 이백행
+ * @since 2024.09.03
  */
 @Slf4j
 @NoArgsConstructor
@@ -54,7 +53,7 @@ class TestEgovSampleControllerTestSelenium {
 			log.debug("게시판 목록 화면 이동");
 		}
 		try {
-			driver.get("http://localhost:8080/egovframe-web");
+			driver.get("http://localhost:8080/egovframe-web-sample");
 		} catch (WebDriverException e) {
 			abort("테스트 서버가 실행 중이 아니므로 테스트를 건너뜁니다.");
 		}
@@ -65,7 +64,7 @@ class TestEgovSampleControllerTestSelenium {
 			log.debug("등록 버튼 클릭");
 		}
 		sleep();
-		executor.executeScript("fn_egov_addView();");
+		executor.executeScript("sampleCreate();");
 
 		if (log.isDebugEnabled()) {
 			log.debug("카테고리명 입력");
@@ -105,20 +104,17 @@ class TestEgovSampleControllerTestSelenium {
 		sleep();
 		executor.executeScript("sampleAdd();");
 
-		// Switch to the alert
+		// 확인 대화상자로 전환
 		Alert alert = driver.switchTo().alert();
 
-		// Accept the alert (click "Yes" or "OK")
+		// [확인] 클릭
 		alert.accept();
-
-		// or Dismiss the alert (click "No" or "Cancel")
-		// alert.dismiss();
 
 		sleep();
 
 		// then
 		final WebElement td5WebElement = driver.findElement(By
-				.cssSelector("#content_pop > div.krds-table-wrap > table > tbody > tr:nth-child(1) > td:nth-child(4)"));
+				.cssSelector("#content_pop .sample-list-table tbody > tr:nth-child(1) > td:nth-child(4)"));
 		assertEquals(td5String, td5WebElement.getText().trim(), "게시판 등록 화면 실패");
 	}
 

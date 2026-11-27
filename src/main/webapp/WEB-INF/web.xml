@@ -3,7 +3,19 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd">
 
-	<display-name>egov.sample</display-name>
+	<display-name>egovframe-web-sample</display-name>
+
+	<!-- 보안 헤더(X-Frame-Options, CSP 등) : 정적 리소스·에러 화면을 포함한 모든 응답에 적용 -->
+	<filter>
+		<filter-name>securityHeaderFilter</filter-name>
+		<filter-class>egovframework.example.config.EgovSecurityHeaderFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>securityHeaderFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+		<dispatcher>REQUEST</dispatcher>
+		<dispatcher>ERROR</dispatcher>
+	</filter-mapping>
     
 	<filter>
 		<filter-name>encodingFilter</filter-name>
@@ -15,7 +27,7 @@
 	</filter>
 	<filter-mapping>
 		<filter-name>encodingFilter</filter-name>
-		<url-pattern>*.do</url-pattern>
+		<servlet-name>action</servlet-name>
 	</filter-mapping>
     
 	<filter>
@@ -24,7 +36,7 @@
 	</filter>
 	<filter-mapping>
 		<filter-name>HTMLTagFilter</filter-name>
-		<url-pattern>*.do</url-pattern>
+		<servlet-name>action</servlet-name>
 	</filter-mapping>
     
 	<context-param>
@@ -48,12 +60,19 @@
     
 	<servlet-mapping>
 		<servlet-name>action</servlet-name>
+		<!-- 빈 문자열 : 컨텍스트 루트("/") 정확히 일치. 목록 첫 화면(GET /)을 DispatcherServlet 이 처리 -->
+		<url-pattern></url-pattern>
 		<url-pattern>*.do</url-pattern>
 	</servlet-mapping>
-    
-	<welcome-file-list>
-		<welcome-file>index.jsp</welcome-file>
-	</welcome-file-list>
+
+	<!-- 세션 쿠키 : HttpOnly, URL 에 ;jsessionid= 미노출(COOKIE 추적), SameSite 는 META-INF/context.xml 에서 설정 -->
+	<session-config>
+		<session-timeout>30</session-timeout>
+		<cookie-config>
+			<http-only>true</http-only>
+		</cookie-config>
+		<tracking-mode>COOKIE</tracking-mode>
+	</session-config>
     
 	<login-config>
 		<auth-method>BASIC</auth-method>
@@ -69,6 +88,10 @@
 	</error-page>
 	<error-page>
 		<error-code>500</error-code>
+		<location>/common/error.jsp</location>
+	</error-page>
+	<!-- 그 밖의 상태코드(400, 405 등) : WAS 기본 에러 화면(서버 버전 노출) 대신 공통 에러 화면 -->
+	<error-page>
 		<location>/common/error.jsp</location>
 	</error-page>
     

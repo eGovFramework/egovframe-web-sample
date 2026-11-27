@@ -23,7 +23,7 @@
 
 	<bean id="defaultExceptionHandleManager" class="org.egovframe.rte.fdl.cmmn.exception.manager.DefaultExceptionHandleManager">
 		<property name="reqExpMatcher">
-			<ref bean="antPathMater"/>
+			<ref bean="antPathMatcher"/>
 		</property>
 		<property name="patterns">
 			<list>
@@ -39,7 +39,7 @@
 
 	<bean id="otherExceptionHandleManager" class="org.egovframe.rte.fdl.cmmn.exception.manager.DefaultExceptionHandleManager">
 		<property name="reqExpMatcher">
-			<ref bean="antPathMater"/>
+			<ref bean="antPathMatcher"/>
 		</property>
 		<property name="patterns">
 			<list>
@@ -53,7 +53,7 @@
 		</property>
 	</bean>
 
-	<bean id="egovHandler" class="egovframework.example.cmmn.EgovSampleExcepHndlr" />
-	<bean id="otherHandler" class="egovframework.example.cmmn.EgovSampleOthersExcepHndlr" />	
+	<bean id="egovHandler" class="egovframework.example.exception.EgovSampleExcepHndlr" />
+	<bean id="otherHandler" class="egovframework.example.exception.EgovSampleOthersExcepHndlr" />	
 	
 </beans>

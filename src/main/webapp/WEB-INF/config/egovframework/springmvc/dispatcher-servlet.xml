@@ -13,17 +13,7 @@
         <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Repository"/>
     </context:component-scan>
 
-	<bean id="messageSource" class="org.springframework.context.support.ReloadableResourceBundleMessageSource">
-		<property name="basenames">
-			<list>
-				<value>classpath:/org/egovframe/rte/fdl/property/messages/properties</value>
-			</list>
-		</property>
-		<property name="cacheSeconds">
-			<value>60</value>
-		</property>
-	</bean>
-
+	<!-- 검증 메시지는 Root Context(context-common.xml)의 messageSource(message-common 등)를 사용 -->
 	<bean id="validator" class="org.springframework.validation.beanvalidation.LocalValidatorFactoryBean">
 		<property name="validationMessageSource" ref="messageSource"/>
 	</bean>
@@ -42,14 +32,18 @@
     <!-- 쿠키를 이용한 Locale 이용시 <bean id="localeResolver" class="org.springframework.web.servlet.i18n.CookieLocaleResolver"/> -->
     <bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor">
         <property name="paramName" value="language" />
+        <!-- 잘못된 로케일 값(?language=..%2f 등)은 500 대신 무시 -->
+        <property name="ignoreInvalidLocale" value="true" />
     </bean>
 
     <bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">
         <property name="defaultErrorView" value="cmmn/egovError"/>
+        <!-- 에러 화면을 200 이 아닌 500 으로 응답 (405·404·400 은 mvc:annotation-driven 의 DefaultHandlerExceptionResolver 가 먼저 처리) -->
+        <property name="defaultStatusCode" value="500"/>
         <property name="exceptionMappings">
             <props>
-                <prop key="org.springframework.dao.DataAccessException">cmmn/dataAccessFailure</prop>
-                <prop key="org.springframework.transaction.TransactionException">cmmn/transactionFailure</prop>
+                <prop key="org.springframework.dao.DataAccessException">cmmn/egovError</prop>
+                <prop key="org.springframework.transaction.TransactionException">cmmn/egovError</prop>
                 <prop key="org.egovframe.rte.fdl.cmmn.exception.EgovBizException">cmmn/egovError</prop>
                 <prop key="org.springframework.security.AccessDeniedException">cmmn/egovError</prop>
             </props>
@@ -60,8 +54,8 @@
 	    p:viewClass="org.springframework.web.servlet.view.JstlView"
 	    p:prefix="/WEB-INF/jsp/egovframework/example/" p:suffix=".jsp"/>
 
-    <!-- For Pagination Tag -->
-    <bean id="krdsRenderer" class="egovframework.example.cmmn.web.EgovKrdsPaginationRenderer"/>
+    <!-- 페이지네이션 태그(ui:pagination) 렌더러 -->
+    <bean id="krdsRenderer" class="egovframework.example.pagination.EgovKrdsPaginationRenderer"/>
 
     <bean id="paginationManager" class="org.egovframe.rte.ptl.mvc.tags.ui.pagination.DefaultPaginationManager">
         <property name="rendererType">
@@ -70,6 +64,5 @@
             </map>
         </property>
     </bean>
-    <!-- /For Pagination Tag -->
 
 </beans>

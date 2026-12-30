@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.HtmlUtils;
 
 import egovframework.example.sample.service.EgovSampleService;
 import egovframework.example.sample.service.SampleVO;
@@ -100,6 +101,7 @@ public class EgovSampleController {
 
 		// 목록
 		List<SampleVO> sampleList = sampleService.selectSampleList(sampleVO);
+		sampleList.forEach(EgovSampleController::prepareDisplayText);
 		model.addAttribute("resultList", sampleList);
 
 		paginationInfo.setTotalRecordCount(totCnt);
@@ -131,6 +133,7 @@ public class EgovSampleController {
 			RedirectAttributes redirectAttributes, SessionStatus status) {
 
 		if (bindingResult.hasErrors()) {
+			prepareDisplayText(sampleVO);
 			model.addAttribute("sampleVO", sampleVO);
 			return "sample/egovSampleRegister";
 		}
@@ -152,6 +155,7 @@ public class EgovSampleController {
 	public String updateSampleView(@ModelAttribute SampleVO sampleVO, Model model) {
 
 		SampleVO detail = sampleService.selectSample(sampleVO);
+		prepareDisplayText(detail);
 		detail.setSearchCondition(sampleVO.getSearchCondition());
 		detail.setSearchKeyword(sampleVO.getSearchKeyword());
 		detail.setPageIndex(sampleVO.getPageIndex());
@@ -173,6 +177,7 @@ public class EgovSampleController {
 			Model model, RedirectAttributes redirectAttributes, SessionStatus status) {
 
 		if (bindingResult.hasErrors()) {
+			prepareDisplayText(sampleVO);
 			model.addAttribute("sampleVO", sampleVO);
 			return "sample/egovSampleRegister";
 		}
@@ -199,6 +204,17 @@ public class EgovSampleController {
 		addListCondition(sampleVO, true, redirectAttributes);
 
 		return "redirect:/";
+	}
+
+	// HTMLTagFilter가 변환한 글 내용을 한 번만 복원하고, JSP의 c:out과 form 태그에서 출력용으로 이스케이프합니다.
+	private static void prepareDisplayText(SampleVO sample) {
+		sample.setName(displayText(sample.getName()));
+		sample.setDescription(displayText(sample.getDescription()));
+		sample.setRegUser(displayText(sample.getRegUser()));
+	}
+
+	private static String displayText(String text) {
+		return text != null && text.indexOf('&') >= 0 ? HtmlUtils.htmlUnescape(text) : text;
 	}
 
 	private int resolvePageValue(Integer value, String property, int maximum) {
